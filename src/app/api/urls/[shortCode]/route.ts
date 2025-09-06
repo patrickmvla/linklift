@@ -1,39 +1,41 @@
 import { db } from "@/db";
-import { urls } from "@/db/schema";
+import { clicks, urls } from "@/db/schema";
 import { auth } from "@clerk/nextjs/server";
-import { eq, and } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
+import { NextRequest, NextResponse } from "next/server";
 
-export const DELETE = async (
-  req: Request,
-  { params }: { params: { shortCode: string } }
+export const GET = async (
+  req: NextRequest,
+  { params }: { params: { shortCode: string } },
 ) => {
   try {
     const { userId } = await auth();
+    const { shortCode } = params;
+
     if (!userId) {
       return new Response("Unauthorized", { status: 401 });
     }
 
-    const { shortCode } = params;
-
-    if (!shortCode) {
-      return new Response("Short code is required", { status: 400 });
-    }
-
-    const [deletedUrl] = await db
-      .delete(urls)
+    // Security check: Ensure the link belongs to the authenticated user
+    const [url] = await db
+      .select()
+      .from(urls)
       .where(and(eq(urls.shortCode, shortCode), eq(urls.userId, userId)))
-      .returning();
+      .limit(1);
 
-    if (!deletedUrl) {
-      return new Response(
-        "Link not found or you do not have permission to delete it.",
-        { status: 404 }
-      );
+    if (!url) {
+      return new Response("Not Found or Unauthorized", { status: 404 });
     }
 
-    return new Response(JSON.stringify(deletedUrl), { status: 200 });
+    const clickData = await db.query.clicks.findMany({
+      where: eq(clicks.shortCode, shortCode),
+      orderBy: (clicks, { desc }) => [desc(clicks.timestamp)],
+    });
+
+    return NextResponse.json(clickData);
   } catch (error) {
     console.error(error);
     return new Response("Internal Server Error", { status: 500 });
   }
 };
+

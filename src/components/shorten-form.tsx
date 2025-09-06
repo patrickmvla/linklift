@@ -26,6 +26,14 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
@@ -78,84 +86,109 @@ export const ShortenForm = () => {
   };
 
   return (
-    <div className="w-full max-w-lg mx-auto">
+    <Card className="w-full max-w-lg mx-auto">
+      <CardHeader>
+        <CardTitle className="text-2xl">Create a New Link</CardTitle>
+        <CardDescription>
+          Enter a long URL below to create a shortened, shareable link.
+        </CardDescription>
+      </CardHeader>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <FormField
-            control={form.control}
-            name="longUrl"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>URL to Shorten</FormLabel>
-                <FormControl>
-                  <Input placeholder="https://example.com" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="expiresAt"
-            render={({ field }) => (
-              <FormItem className="flex flex-col">
-                <FormLabel>Expiration Date (Optional)</FormLabel>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <FormControl>
-                      <Button
-                        variant={"outline"}
-                        className={cn(
-                          "w-[240px] pl-3 text-left font-normal",
-                          !field.value && "text-muted-foreground"
-                        )}
-                      >
-                        {field.value ? (
-                          format(field.value, "PPP")
-                        ) : (
-                          <span>Pick a date</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
-                    </FormControl>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={field.value}
-                      onSelect={field.onChange}
-                      disabled={(date) => date < new Date()}
-                      initialFocus
+        <form onSubmit={form.handleSubmit(onSubmit)}>
+          <CardContent className="space-y-4">
+            <FormField
+              control={form.control}
+              name="longUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>URL to Shorten</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="https://example.com/very/long/url/to/shorten"
+                      {...field}
                     />
-                  </PopoverContent>
-                </Popover>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <Button type="submit" disabled={createLinkMutation.isPending}>
-            {createLinkMutation.isPending ? "Shortening..." : "Shorten"}
-          </Button>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="expiresAt"
+              render={({ field }) => (
+                <FormItem className="flex flex-col">
+                  <FormLabel>Expiration Date (Optional)</FormLabel>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant={"outline"}
+                          className={cn(
+                            "w-full md:w-[240px] pl-3 text-left font-normal",
+                            !field.value && "text-muted-foreground",
+                          )}
+                        >
+                          {field.value ? (
+                            format(field.value, "PPP")
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={field.onChange}
+                        disabled={(date) => date < new Date()}
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </CardContent>
+          <CardFooter className="flex justify-between pt-6">
+            <Button
+              type="submit"
+              disabled={createLinkMutation.isPending}
+              className="w-full"
+            >
+              {createLinkMutation.isPending ? "Shortening..." : "Shorten Link"}
+            </Button>
+          </CardFooter>
         </form>
       </Form>
       {shortUrl && (
-        <div className="mt-6 p-4 border rounded-md bg-muted flex items-center justify-between">
-          <div className="flex items-center space-x-2 overflow-hidden">
-            <LinkIcon className="h-5 w-5 text-muted-foreground" />
-            <a
-              href={shortUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm font-medium text-primary truncate"
+        <div className="p-4 border-t">
+          <div className="p-3 rounded-md bg-muted flex items-center justify-between gap-4">
+            <div className="flex items-center space-x-2 overflow-hidden">
+              <LinkIcon className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+              <a
+                href={shortUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-medium text-primary truncate"
+              >
+                {shortUrl}
+              </a>
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={copyToClipboard}
+              className="flex-shrink-0"
             >
-              {shortUrl}
-            </a>
+              <Copy className="h-5 w-5" />
+            </Button>
           </div>
-          <Button variant="ghost" size="icon" onClick={copyToClipboard}>
-            <Copy className="h-5 w-5" />
-          </Button>
         </div>
       )}
-    </div>
+    </Card>
   );
 };
+

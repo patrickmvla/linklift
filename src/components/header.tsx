@@ -8,7 +8,7 @@ const Header = () => {
         <Link href="/" className="text-2xl font-bold text-primary">
           LinkLift
         </Link>
-        <UserButton afterSignOutUrl="/" />
+        <UserButton />
       </div>
     </header>
   );
